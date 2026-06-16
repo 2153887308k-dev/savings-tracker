@@ -830,13 +830,13 @@ $heroFileInput.addEventListener('change', async (e) => {
 
   const reader = new FileReader();
   reader.onload = async (ev) => {
-    $heroImage.src = ev.target.result;
+    const dataUrl = ev.target.result;
+    $heroImage.src = dataUrl;
     $heroImage.style.display = 'block';
     $heroPlaceholder.style.display = 'none';
 
-    const blob = new Blob([ev.target.result], { type: file.type });
     try {
-      await saveHeroImage(blob);
+      await saveHeroImage(dataUrl);
     } catch (e) {
       console.error('Failed to save hero image:', e);
     }
@@ -846,10 +846,9 @@ $heroFileInput.addEventListener('change', async (e) => {
 
 async function initHeroImage() {
   try {
-    const blob = await loadHeroImage();
-    if (blob) {
-      const url = URL.createObjectURL(blob);
-      $heroImage.src = url;
+    const dataUrl = await loadHeroImage();
+    if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+      $heroImage.src = dataUrl;
       $heroImage.style.display = 'block';
       $heroPlaceholder.style.display = 'none';
     }

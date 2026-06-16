@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F4F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Savings">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>SAVINGS TRACKER</title>
+  <link rel="manifest" href="data:application/json;base64," id="manifest-link">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F4F4F0;
+  --white: #FFFFFF;
+  --red: #E61919;
+  --yellow: #F5C518;
+  --ink: #111111;
+  --grey: #787774;
+  --border: #D9D9D4;
+  --font-heading: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-size: 16px;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 0 24px 40px;
+}
+
+hr {
+  border: none;
+  border-top: 2px solid var(--red);
+  margin: 32px 0;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+  margin-bottom: 8px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--red);
+  color: var(--white);
+  width: 100%;
+  padding: 16px;
+  font-size: 0.85rem;
+}
+
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 10px 16px;
+  font-size: 0.72rem;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 10px 16px;
+  font-size: 0.72rem;
+}
+
+.input {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  width: 100%;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.input:focus { border-color: var(--ink); }
+.input.error { border-color: var(--red); }
+
+.input-note {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 12px 16px;
+}
+
+.amount {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-large {
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+}
+
+.animate-in {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.pulse { animation: pulse 300ms ease; }
+
+/* Hero */
+.hero-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  margin-top: 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+.hero-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--white);
+}
+
+.hero-red-block {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 35%;
+  height: 100%;
+  background: var(--red);
+}
+
+.hero-yellow-block {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  height: 40%;
+  background: var(--yellow);
+}
+
+.hero-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--white);
+  padding: 8px 20px;
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-upload-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: var(--ink);
+  color: var(--white);
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  z-index: 2;
+}
+
+.hero-container:hover .hero-upload-btn,
+.hero-container:active .hero-upload-btn { opacity: 1; }
+
+/* Summary */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.summary-card { position: relative; overflow: hidden; }
+
+.summary-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--red);
+}
+
+.summary-accent-yellow { background: var(--yellow); }
+
+.summary-label {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+/* Quick buttons */
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Error message */
+.error-msg {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--red);
+  margin-top: 6px;
+  min-height: 0;
+}
+
+/* History */
+.history-list { display: flex; flex-direction: column; gap: 2px; }
+
+.history-date-group { margin-bottom: 16px; }
+
+.history-date-label {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.history-entry {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.history-entry:last-child { border-bottom: 1px solid var(--border); }
+
+.history-category-dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.history-category-dot.coffee { background: var(--red); }
+.history-category-dot.takeout { background: var(--yellow); }
+.history-category-dot.taxi { background: var(--ink); }
+.history-category-dot.custom { background: var(--grey); }
+
+.history-note {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.history-amount {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-left: 12px;
+}
+
+.history-delete {
+  background: none;
+  border: none;
+  color: var(--grey);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px 8px;
+  margin-left: 8px;
+  transition: color 150ms ease;
+}
+
+.history-delete:hover { color: var(--red); }
+
+/* Empty state */
+.empty-state { display: block; }
+.empty-state.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Hero Image Area -->
+  <section class="animate-in" id="hero-section">
+    <div class="hero-container" id="hero-container">
+      <div class="hero-placeholder" id="hero-placeholder">
+        <div class="hero-red-block"></div>
+        <div class="hero-yellow-block"></div>
+        <div class="hero-label">SAVINGS TRACKER</div>
+      </div>
+      <img class="hero-image" id="hero-image" src="" alt="" style="display:none">
+      <button class="hero-upload-btn" id="hero-upload-btn" title="Replace image">CHANGE IMAGE</button>
+      <input type="file" accept="image/*" id="hero-file-input" style="display:none">
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- Savings Input -->
+  <section class="animate-in" id="input-section">
+    <div class="label">SAVINGS INPUT</div>
+    <div class="card" style="margin-bottom: 12px;">
+      <div style="display:flex; align-items:center; gap:4px; margin-bottom: 12px;">
+        <span style="font-family:var(--font-mono); font-size:1.2rem; color:var(--grey);">CNY</span>
+        <input type="number" class="input" id="amount-input" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal">
+      </div>
+      <input type="text" class="input input-note" id="note-input" placeholder="Note (optional)" maxlength="60">
+      <div class="error-msg" id="input-error"></div>
+    </div>
+
+    <div class="quick-buttons" id="quick-buttons">
+      <button class="btn btn-yellow quick-btn" data-amount="35" data-category="coffee">COFFEE</button>
+      <button class="btn btn-yellow quick-btn" data-amount="50" data-category="takeout">TAKEOUT</button>
+      <button class="btn btn-yellow quick-btn" data-amount="30" data-category="taxi">TAXI</button>
+      <button class="btn btn-outline quick-btn" data-amount="" data-category="custom">+ CUSTOM</button>
+    </div>
+
+    <button class="btn btn-primary" id="record-btn" style="margin-top: 16px;">RECORD SAVING</button>
+  </section>
+
+  <hr>
+
+  <!-- Summary Cards -->
+  <section class="animate-in" id="summary-section">
+    <div class="label">SUMMARY</div>
+    <div class="summary-grid">
+      <div class="card summary-card" id="month-card">
+        <div class="summary-accent"></div>
+        <div class="summary-label">THIS MONTH</div>
+        <div class="amount amount-large" id="month-total">CNY 0</div>
+      </div>
+      <div class="card summary-card" id="year-card">
+        <div class="summary-accent summary-accent-yellow"></div>
+        <div class="summary-label">THIS YEAR</div>
+        <div class="amount amount-large" id="year-total">CNY 0</div>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- Weekly Trend -->
+  <section class="animate-in" id="trend-section">
+    <div class="label">WEEKLY TREND</div>
+    <div class="card" style="padding: 20px 12px;">
+      <canvas id="trend-chart" height="200"></canvas>
+    </div>
+    <div class="trend-fallback" id="trend-fallback" style="display:none;">
+      <div class="card" style="text-align:center; padding:40px 20px; color:var(--grey);">
+        Chart unavailable
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- History Log -->
+  <section class="animate-in" id="history-section">
+    <div class="label">HISTORY LOG</div>
+    <div class="history-list" id="history-list">
+      <div class="empty-state" id="empty-state">
+        <div class="card" style="text-align:center; padding:48px 20px;">
+          <div style="font-family:var(--font-mono); font-size:3rem; color:var(--border); margin-bottom:12px;">[ ]</div>
+          <div style="color:var(--grey); font-size:0.85rem;">NO RECORDS YET</div>
+          <div style="color:var(--grey); font-size:0.75rem; margin-top:4px;">Record your first saving above</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    // ── Constants ──
+const STORAGE_KEY = 'savings_tracker_records';
+const IDB_NAME = 'SavingsTrackerDB';
+const IDB_STORE = 'heroImage';
+const IDB_VERSION = 1;
+
+// ── localStorage: Records CRUD ──
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error('Failed to load records:', e);
+    return [];
+  }
+}
+
+function saveRecords(records) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError') {
+      alert('Storage full. Please clear some old records.');
+    }
+  }
+}
+
+function addRecord(amount, note, category) {
+  const records = loadRecords();
+  const record = {
+    id: Date.now().toString(),
+    date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })(),
+    amount: parseFloat(amount),
+    note: note || category,
+    category: category
+  };
+  records.unshift(record);
+  saveRecords(records);
+  return record;
+}
+
+function deleteRecord(id) {
+  let records = loadRecords();
+  records = records.filter(r => r.id !== id);
+  saveRecords(records);
+}
+
+// ── IndexedDB: Hero Image ──
+
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function saveHeroImage(blob) {
+  try {
+    const db = await openIDB();
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, 'hero');
+    return new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  } catch (e) {
+    console.error('IndexedDB save failed:', e);
+  }
+}
+
+async function loadHeroImage() {
+  try {
+    const db = await openIDB();
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).get('hero');
+    return new Promise((resolve, reject) => {
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e.target.error);
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  } catch (e) {
+    console.error('IndexedDB load failed:', e);
+    return null;
+  }
+}
+
+// ── DOM References ──
+const $amountInput = document.getElementById('amount-input');
+const $noteInput = document.getElementById('note-input');
+const $inputError = document.getElementById('input-error');
+const $recordBtn = document.getElementById('record-btn');
+const $quickBtns = document.querySelectorAll('.quick-btn');
+const $monthTotal = document.getElementById('month-total');
+const $yearTotal = document.getElementById('year-total');
+const $historyList = document.getElementById('history-list');
+const $heroImage = document.getElementById('hero-image');
+const $heroPlaceholder = document.getElementById('hero-placeholder');
+const $heroUploadBtn = document.getElementById('hero-upload-btn');
+const $heroFileInput = document.getElementById('hero-file-input');
+const $trendFallback = document.getElementById('trend-fallback');
+
+let selectedCategory = 'custom';
+let chartInstance = null;
+
+// ── Formatting ──
+function fmtAmount(val) {
+  return 'CNY ' + Number(val).toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+}
+
+function fmtDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN',
+                  'JUL','AUG','SEP','OCT','NOV','DEC'];
+  return months[d.getMonth()] + ' ' + d.getDate();
+}
+
+// ── Validation ──
+function validateAmount() {
+  const val = parseFloat($amountInput.value);
+  if (!$amountInput.value || isNaN(val)) {
+    $inputError.textContent = 'Enter an amount';
+    $amountInput.classList.add('error');
+    return null;
+  }
+  if (val <= 0) {
+    $inputError.textContent = 'Amount must be greater than zero';
+    $amountInput.classList.add('error');
+    return null;
+  }
+  $inputError.textContent = '';
+  $amountInput.classList.remove('error');
+  return val;
+}
+
+// ── Quick Buttons ──
+$quickBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    $quickBtns.forEach(b => { b.style.outline = 'none'; });
+    btn.style.outline = '2px solid var(--ink)';
+    const amt = btn.dataset.amount;
+    const cat = btn.dataset.category;
+    selectedCategory = cat;
+    if (amt) {
+      $amountInput.value = amt;
+      $noteInput.value = '';
+      $noteInput.placeholder = cat.charAt(0).toUpperCase() + cat.slice(1);
+    } else {
+      $amountInput.value = '';
+      $noteInput.value = '';
+      $noteInput.placeholder = 'Note (optional)';
+      $amountInput.focus();
+    }
+    $inputError.textContent = '';
+    $amountInput.classList.remove('error');
+  });
+});
+
+// ── Record Saving ──
+function handleRecord() {
+  const amount = validateAmount();
+  if (amount === null) return;
+
+  const note = $noteInput.value.trim();
+  addRecord(amount, note, selectedCategory);
+
+  // Reset form
+  $amountInput.value = '';
+  $noteInput.value = '';
+  $noteInput.placeholder = 'Note (optional)';
+  $quickBtns.forEach(b => { b.style.outline = 'none'; });
+  selectedCategory = 'custom';
+
+  // Pulse animation on totals
+  $monthTotal.classList.remove('pulse');
+  $yearTotal.classList.remove('pulse');
+  void $monthTotal.offsetWidth;
+  $monthTotal.classList.add('pulse');
+  $yearTotal.classList.add('pulse');
+
+  refreshUI();
+}
+
+$recordBtn.addEventListener('click', handleRecord);
+$amountInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleRecord();
+});
+
+// ── Render Summary ──
+function updateSummary() {
+  const records = loadRecords();
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+
+  let monthTotal = 0;
+  let yearTotal = 0;
+
+  records.forEach(r => {
+    const d = new Date(r.date + 'T00:00:00');
+    if (d.getFullYear() === thisYear) {
+      yearTotal += r.amount;
+      if (d.getMonth() === thisMonth) {
+        monthTotal += r.amount;
+      }
+    }
+  });
+
+  $monthTotal.textContent = fmtAmount(monthTotal);
+  $yearTotal.textContent = fmtAmount(yearTotal);
+}
+
+// ── Render History ──
+function updateHistory() {
+  const records = loadRecords();
+  $historyList.innerHTML = '';
+
+  if (records.length === 0) {
+    $historyList.innerHTML =
+      '<div class="empty-state" id="empty-state">' +
+      '<div class="card" style="text-align:center; padding:48px 20px;">' +
+      '<div style="font-family:var(--font-mono); font-size:3rem; color:var(--border); margin-bottom:12px;">[ ]</div>' +
+      '<div style="color:var(--grey); font-size:0.85rem;">NO RECORDS YET</div>' +
+      '<div style="color:var(--grey); font-size:0.75rem; margin-top:4px;">Record your first saving above</div>' +
+      '</div></div>';
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  records.forEach(r => {
+    if (!groups[r.date]) groups[r.date] = [];
+    groups[r.date].push(r);
+  });
+
+  Object.keys(groups).sort().reverse().forEach(date => {
+    const group = document.createElement('div');
+    group.className = 'history-date-group';
+    group.innerHTML = '<div class="history-date-label">' + fmtDate(date) + '</div>';
+
+    groups[date].forEach(r => {
+      const entry = document.createElement('div');
+      entry.className = 'history-entry';
+      const dot = document.createElement('div');
+      dot.className = 'history-category-dot ' + r.category;
+      entry.appendChild(dot);
+
+      const noteDiv = document.createElement('div');
+      noteDiv.className = 'history-note';
+      noteDiv.textContent = (r.note || r.category).toUpperCase();
+      entry.appendChild(noteDiv);
+
+      const amountDiv = document.createElement('div');
+      amountDiv.className = 'history-amount';
+      amountDiv.textContent = 'CNY ' + r.amount.toFixed(0);
+      entry.appendChild(amountDiv);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'history-delete';
+      delBtn.dataset.id = r.id;
+      delBtn.textContent = '\u00d7';
+      entry.appendChild(delBtn);
+      group.appendChild(entry);
+    });
+
+    $historyList.appendChild(group);
+  });
+
+  // Delete handlers
+  $historyList.querySelectorAll('.history-delete').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteRecord(btn.dataset.id);
+      refreshUI();
+    });
+  });
+}
+
+// ── Render Trend Chart ──
+function updateTrend() {
+  if (typeof Chart === 'undefined') {
+    document.getElementById('trend-section').querySelector('.card').style.display = 'none';
+    $trendFallback.style.display = 'block';
+    return;
+  }
+  // Ensure card is visible when Chart IS available
+  document.getElementById('trend-section').querySelector('.card').style.display = '';
+  $trendFallback.style.display = 'none';
+
+  const records = loadRecords();
+  const labels = [];
+  const data = [];
+  const today = new Date();
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+    const dayTotal = records
+      .filter(r => r.date === dateStr)
+      .reduce((sum, r) => sum + r.amount, 0);
+
+    const dayNames = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    labels.push(dayNames[d.getDay()]);
+    data.push(dayTotal);
+  }
+
+  const ctx = document.getElementById('trend-chart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: data.map((v, i) =>
+          i === 6 ? '#E61919' : '#F5C518'
+        ),
+        borderRadius: 0,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#111111',
+          titleFont: { family: 'Inter', weight: '600' },
+          bodyFont: { family: 'JetBrains Mono' },
+          callbacks: {
+            label: (ctx) => 'CNY ' + Number(ctx.raw).toFixed(0)
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'Inter', size: 10, weight: '600' },
+            color: '#787774'
+          }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#EAEAEA' },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#787774',
+            callback: (v) => v === 0 ? '0' : v
+          }
+        }
+      }
+    }
+  });
+}
+
+// ── Hero Image ──
+$heroUploadBtn.addEventListener('click', () => $heroFileInput.click());
+
+$heroFileInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const dataUrl = ev.target.result;
+    $heroImage.src = dataUrl;
+    $heroImage.style.display = 'block';
+    $heroPlaceholder.style.display = 'none';
+
+    try {
+      await saveHeroImage(dataUrl);
+    } catch (e) {
+      console.error('Failed to save hero image:', e);
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+async function initHeroImage() {
+  try {
+    const dataUrl = await loadHeroImage();
+    if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+      $heroImage.src = dataUrl;
+      $heroImage.style.display = 'block';
+      $heroPlaceholder.style.display = 'none';
+    }
+  } catch (e) {
+    // IndexedDB not available, keep placeholder
+  }
+}
+
+function refreshUI() {
+  updateSummary();
+  updateHistory();
+  updateTrend();
+}
+
+initHeroImage();
+refreshUI();
+
+// ── PWA: Inline Manifest ──
+(function registerManifest() {
+  const manifest = {
+    name: 'Savings Tracker',
+    short_name: 'Savings',
+    description: 'Track your daily savings',
+    start_url: '.',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#F4F4F0',
+    theme_color: '#F4F4F0',
+    icons: [{
+      src: 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">' +
+        '<rect width="192" height="192" fill="#F4F4F0"/>' +
+        '<rect x="0" y="0" width="67" height="192" fill="#E61919"/>' +
+        '<rect x="144" y="0" width="48" height="192" fill="#F5C518"/>' +
+        '<text x="96" y="110" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="#111111">SAVE</text>' +
+        '</svg>'
+      ),
+      sizes: '192x192',
+      type: 'image/svg+xml',
+      purpose: 'any maskable'
+    }]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  document.getElementById('manifest-link').href = url;
+})();
+
+// ── PWA: Service Worker ──
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'savings-tracker-v1';
+    const ASSETS = [
+      '/',
+      self.location.href
+    ];
+
+    self.addEventListener('install', (e) => {
+      e.waitUntil(
+        caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
+      );
+      self.skipWaiting();
+    });
+
+    self.addEventListener('activate', (e) => {
+      e.waitUntil(
+        caches.keys().then((keys) =>
+          Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+        )
+      );
+      self.clients.claim();
+    });
+
+    self.addEventListener('fetch', (e) => {
+      e.respondWith(
+        caches.match(e.request).then((cached) => cached || fetch(e.request))
+      );
+    });
+  `;
+
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+
+  navigator.serviceWorker.register(swUrl, { scope: '/' })
+    .then(() => console.log('SW registered'))
+    .catch((err) => console.warn('SW registration failed:', err));
+}
+
+// ── Scroll Entry Animations ──
+(function initScrollObserver() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -20px 0px' });
+
+  document.querySelectorAll('.animate-in').forEach(el => observer.observe(el));
+})();
+  </script>
+</body>
+</html>
